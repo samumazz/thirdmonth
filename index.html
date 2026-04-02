@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>3 Months 🧸🌙</title>
+    <style>
+        /* Stile specifico per l'interazione del primo step */
+        .hold-trigger {
+            font-size: 4rem;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        .hold-trigger:active { transform: scale(0.95); }
+        .progress-bar {
+            width: 100px; height: 2px;
+            background: var(--secondary);
+            margin: 20px auto;
+            position: relative; overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%; height: 100%;
+            background: var(--accent);
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body class="fade-in">
+
+    <div style="text-align: center;">
+        <span class="label">Chapter III // The Cosmic Plush</span>
+        <div class="hold-trigger" id="trigger" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">🧸🌙</div>
+        <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+        <p style="font-size: 0.7rem; color: #444; letter-spacing: 2px;">TENI PREMUTO PER ACCENDERE</p>
+    </div>
+
+    <audio id="music" loop>
+        <source src="threemonths.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        let holdTimer;
+        let progress = 0;
+        const fill = document.getElementById('fill');
+        const music = document.getElementById('music');
+
+        // Reset del tempo all'inizio dell'esperienza
+        localStorage.setItem('musicTime', 0);
+
+        function startHold() {
+            music.play().catch(e => console.log("Audio bloccato"));
+            holdTimer = setInterval(() => {
+                progress += 5;
+                fill.style.width = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(holdTimer);
+                    
+                    // SALVA IL TEMPO PRIMA DI CAMBIARE PAGINA
+                    localStorage.setItem('musicTime', music.currentTime);
+                    
+                    document.body.style.opacity = '0';
+                    setTimeout(() => window.location.href = 'timeline.html', 500);
+                }
+            }, 100);
+        }
+
+        function endHold() {
+            clearInterval(holdTimer);
+            progress = 0;
+            fill.style.width = '0%';
+        }
+    </script>
+</body>
+</html>

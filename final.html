@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Il Nostro Cielo 🤍</title>
+    <style>
+        #star-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+        
+        body { overflow-y: auto !important; height: auto; display: flex; align-items: center; justify-content: center; padding: 40px 0; background: #08080a; }
+
+        .final-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 20px; 
+            border-radius: 30px;
+            text-align: center; 
+            width: 90%;
+            max-width: 420px;
+            z-index: 10;
+        }
+
+        /* Stile Galleria Ottimizzato */
+        .gallery-container {
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .scroll-wrapper {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 15px 5px;
+            scrollbar-width: thin;
+            scrollbar-color: #f0e68c transparent;
+        }
+
+        /* Barra di scorrimento per Chrome/Safari */
+        .scroll-wrapper::-webkit-scrollbar {
+            height: 3px;
+            display: block;
+        }
+        .scroll-wrapper::-webkit-scrollbar-thumb {
+            background: #f0e68c;
+            border-radius: 10px;
+        }
+
+        .photo-item {
+            width: 140px; 
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+            z-index: 100;
+        }
+
+        p { font-size: 0.95rem; line-height: 1.6; }
+    </style>
+</head>
+<body class="fade-in">
+    <audio id="bg-music" loop>
+        <source src="threemonths.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        const music = document.getElementById('bg-music');
+
+        function playMusic() {
+            const savedTime = localStorage.getItem('musicTime');
+            if (savedTime) music.currentTime = savedTime;
+            music.play().catch(() => {
+                console.log("In attesa di interazione sulla pagina finale...");
+            });
+        }
+
+        // Tenta l'avvio al caricamento e ad ogni tocco
+        window.addEventListener('load', playMusic);
+        window.addEventListener('touchstart', playMusic, { once: true });
+        window.addEventListener('mousedown', playMusic, { once: true });
+
+        // Continua a salvare il tempo (opzionale, se volesse tornare indietro)
+        setInterval(() => {
+            if (!music.paused) {
+                localStorage.setItem('musicTime', music.currentTime);
+            }
+        }, 1000);
+    </script>
+
+    <canvas id="star-canvas"></canvas>
+
+    <div class="final-card">
+        <span class="label">Infinity // and beyond</span>
+        <h1>buon terzo mesiversario, babygirll 🧸🌙</h1>
+        <p style="margin-top: 25px;">
+            a te, che sei la cosa bella che mi sia mai successa <br>
+            grazie di esistere e di essere così come sei <br>
+            <strong style="color: var(--accent);">TI AMOO PIÙ DI QUANTO LE PAROLE POSSANO ESPRIMERE, E NON VEDO L'ORA DI CONTINUARE A SCRIVERE LA NOSTRA STORIA INSIEME</strong>
+        </p>
+
+        <div class="gallery-container">
+            <span class="label" style="font-size: 0.5rem; margin-bottom: 10px;">LE NOSTRE FOTO SPAZIALI 🤍</span>
+            <div class="scroll-wrapper">
+                <img src="foto1.jpg" class="photo-item" alt="1 DICEMBRE">
+                <img src="foto2.png" class="photo-item" alt="17 GENNAIO">
+                <img src="foto3.jpg" class="photo-item" alt="26 AGOSTO">
+            </div>
+            <p style="font-size: 0.6rem; color: #555; margin-top: 10px;">(scorri per vederle tutte)</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+        function resize() { 
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight; 
+            updateHeart();
+        }
+        window.onresize = resize; resize();
+
+        let stars = [];
+        for(let i=0; i<150; i++) stars.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*1.5, o:Math.random()});
+
+        let heartPoints = [];
+        function updateHeart() {
+            heartPoints = [];
+            const scale = window.innerWidth < 500 ? 10 : 15; 
+            for (let t = 0; t < Math.PI * 2; t += 0.1) {
+                let x = scale * 16 * Math.sin(t) ** 3;
+                let y = -scale * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                heartPoints.push({x: x + canvas.width/2, y: y + canvas.height/2});
+            }
+        }
+        updateHeart();
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            
+            stars.forEach(s => {
+                ctx.globalAlpha = s.o;
+                ctx.fillStyle = "white";
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+                s.o += (Math.random()-0.5)*0.01;
+                if(s.o<0) s.o=0; if(s.o>1) s.o=1;
+            });
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#f0e68c"; 
+            heartPoints.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill();
+            });
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
